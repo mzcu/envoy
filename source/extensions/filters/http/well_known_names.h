@@ -92,6 +92,8 @@ public:
   const std::string OriginalSrc = "envoy.filters.http.original_src";
   // Priority load shed filter
   const std::string PriorityLoadShed = "envoy.filters.http.priority_load_shed";
+  // Deadline propagation filter
+  const std::string Deadline = "envoy.filters.http.deadline";
   // Dynamic forward proxy filter
   const std::string DynamicForwardProxy = "envoy.filters.http.dynamic_forward_proxy";
   // Alternate Protocols Cache filter

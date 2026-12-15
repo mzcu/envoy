@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package envoy.extensions.filters.http.deadline.v3;
+
+import "udpa/annotations/status.proto";
+import "validate/validate.proto";
+
+option java_package = "io.envoyproxy.envoy.extensions.filters.http.deadline.v3";
+option java_outer_classname = "DeadlineProto";
+option java_multiple_files = true;
+option go_package = "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/deadline/v3;deadlinev3";
+option (udpa.annotations.file_status).package_version_status = ACTIVE;
+
+// [#protodoc-title: Deadline]
+// The Deadline filter reads a deadline from a request header, publishes the
+// remaining budget as dynamic metadata and filter state, and can reject
+// requests whose deadline has already passed.
+// Deadline :ref:`configuration overview <config_http_filters_deadline>`.
+// [#extension: envoy.filters.http.deadline]
+
+// Configuration for the Deadline filter.
+//
+// The filter looks for the configured headers in order and uses the first one
+// that is present. When a deadline is found, the remaining budget
+// (``remaining_ms``) and the absolute deadline (``deadline_epoch_ms``,
+// milliseconds since the Unix epoch) are written to the
+// ``envoy.filters.http.deadline`` dynamic metadata namespace and to a filter
+// state object of the same name.
+//
+// The deadline header is never removed or rewritten, so the deadline keeps
+// propagating to upstream services unchanged.
+message Deadline {
+  // A source of the deadline value.
+  message Source {
+    // The format of the header value. Required: the UNDEFINED value is
+    // rejected by validation.
+    enum ValueFormat {
+      // The format is unset. This value is invalid and rejected.
+      UNDEFINED = 0;
+
+      // The header value is a Unix epoch time in seconds.
+      EPOCH_SECONDS = 1;
+
+      // The header value is a Unix epoch time in milliseconds.
+      EPOCH_MILLISECONDS = 2;
+
+      // The header value is a Unix epoch time in nanoseconds.
+      EPOCH_NANOSECONDS = 3;
+
+      // The header value is a duration in milliseconds, relative to the time
+      // the filter processes the request.
+      DURATION_MILLISECONDS = 4;
+    }
+
+    // The request header that carries the deadline, e.g.
+    // ``finagle-ctx-com.twitter.finagle.deadline``. Required.
+    string header = 1
+        [(validate.rules).string = {min_len: 1 well_known_regex: HTTP_HEADER_NAME strict: false}];
+
+    ValueFormat format = 2 [(validate.rules).enum = {defined_only: true not_in: 0}];
+  }
+
+  // The deadline sources to read from, in order of precedence. The first
+  // source whose header is present determines the deadline; if that value
+  // cannot be parsed the request is forwarded without deadline metadata. At
+  // least one source is required.
+  repeated Source sources = 1 [(validate.rules).repeated = {min_items: 1}];
+
+  // If true, a request whose deadline has already passed when the filter
+  // processes it is rejected with a ``408`` response instead of being
+  // forwarded. If false (the default), an expired deadline is only recorded in
+  // metadata and filter state. Requests without a present deadline header are
+  // never rejected, regardless of this setting. Enforcement happens when the
+  // filter runs: a request that is within its deadline then but exceeds it
+  // later is not rejected by this filter.
+  bool enforce = 2;
+}

@@ -516,6 +516,13 @@ envoy.filters.http.csrf:
   status: stable
   type_urls:
   - envoy.extensions.filters.http.csrf.v3.CsrfPolicy
+envoy.filters.http.deadline:
+  categories:
+  - envoy.filters.http
+  security_posture: robust_to_untrusted_downstream
+  status: alpha
+  type_urls:
+  - envoy.extensions.filters.http.deadline.v3.Deadline
 envoy.filters.http.decompressor:
   categories:
   - envoy.filters.http

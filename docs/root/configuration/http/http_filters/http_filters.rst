@@ -30,6 +30,7 @@ HTTP filters
   credential_injector_filter
   csrf_filter
   custom_response_filter
+  deadline_filter
   decompressor_filter
   dynamic_forward_proxy_filter
   dynamodb_filter

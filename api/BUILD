@@ -221,6 +221,7 @@ proto_library(
         "//envoy/extensions/filters/http/credential_injector/v3:pkg",
         "//envoy/extensions/filters/http/csrf/v3:pkg",
         "//envoy/extensions/filters/http/custom_response/v3:pkg",
+        "//envoy/extensions/filters/http/deadline/v3:pkg",
         "//envoy/extensions/filters/http/decompressor/v3:pkg",
         "//envoy/extensions/filters/http/dynamic_forward_proxy/v3:pkg",
         "//envoy/extensions/filters/http/dynamic_modules/v3:pkg",
